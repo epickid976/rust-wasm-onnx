@@ -1,0 +1,26 @@
+[package]
+name = "rust-wasm-onnx"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+# needed for wasm output
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+ndarray = "0.15"
+time = "0.3.41"
+
+# --- Browser (wasm32) deps: minimal Rust, use ONNX Runtime JS ---
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Window", "Response", "console"] }
+js-sys = "0.3"
+
+# --- Native (non-wasm) deps: use ONNX Runtime (optional) ---
+# If you also want a desktop/CLI build, keep this. Otherwise you can delete it.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ort = { version = "2.0.0-rc.10", features = ["download-binaries"] }
+

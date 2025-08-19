@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WASM Export Test</title>
+</head>
+<body>
+    <h1>Testing WASM Exports</h1>
+    <div id="result"></div>
+    
+    <script type="module">
+        try {
+            console.log("Loading WASM module...");
+            const module = await import("./pkg/rust_wasm_onnx.js?v=3");
+            console.log("Module loaded:", module);
+            console.log("Available exports:", Object.keys(module));
+            
+            const { default: init, create_random_input, preprocess_image } = module;
+            console.log("Extracted functions:", { init, create_random_input, preprocess_image });
+            
+            await init();
+            console.log("WASM initialized");
+            
+            const randomInput = create_random_input();
+            console.log("Random input generated, length:", randomInput.length);
+            
+            document.getElementById('result').innerHTML = `
+                <p>✅ WASM module loaded successfully!</p>
+                <p>✅ create_random_input function available</p>
+                <p>✅ Generated ${randomInput.length} values</p>
+                <p>First 10 values: ${Array.from(randomInput.slice(0, 10)).map(x => x.toFixed(3)).join(', ')}</p>
+            `;
+        } catch (error) {
+            console.error("Error:", error);
+            document.getElementById('result').innerHTML = `
+                <p>❌ Error: ${error.message}</p>
+                <p>Stack: ${error.stack}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
